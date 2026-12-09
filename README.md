@@ -1,18 +1,17 @@
-# Beta Release and Code Walkthrough
+# StudyBuddy Final Release
 
-StudyBuddy is a student course, assignment and deadline manager. This is the
-**Beta 1 (v0.1.0-beta.1)** release prepared for the capstone code walkthrough.
+StudyBuddy is a web application that helps students organize their courses,
+track assignment deadlines, and monitor their progress. It was developed by
+Team CodeNova for our Software Development capstone at College of DuPage.
 
-## Beta scope
+## Features
 
-- Register, sign in and sign out with email and password.
-- Courses: list, add, rename, delete (deleting a course deletes its assignments).
-- Assignments: list, add, edit, delete. Each has a title, course, due date and
-  status (Not Started, In Progress, Completed).
-- Dashboard: unfinished assignments due today or later, earliest first.
-- Every account only sees its own data (database Row Level Security).
+- Create an account and sign in to manage your courses and assignments.
+- Add, rename, and delete courses.
+- Create and edit assignments with a course, due date, and status.
+- View upcoming, overdue, and completed assignments on the dashboard.
+- See how many assignments are due today and track your overall completion progress.
 
-Out of scope: study groups, chat, reminders, AI features, integrations.
 
 ## Technology stack
 
