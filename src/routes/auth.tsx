@@ -120,6 +120,7 @@ function Field({
 function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("signin");
+  const [forgotPassword, setForgotPassword] = useState(false);
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -143,6 +144,7 @@ function AuthPage() {
 
   function switchMode(next: Mode) {
     setMode(next);
+    setForgotPassword(false);
     setError(null);
     setNotice(null);
     setPassword("");
@@ -223,6 +225,29 @@ function AuthPage() {
     }
   }
 
+  async function handleForgotPassword(e: FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setError(null);
+    setNotice(null);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (resetError) setError(resetError.message);
+      else setNotice("If an account exists for this email, you’ll receive a password reset link. Check your inbox and spam folder.");
+    } catch {
+      setError("Unable to reach the server. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handleOAuth(provider: Provider) {
     if (busy) return;
     setError(null);
@@ -261,10 +286,10 @@ function AuthPage() {
 
           <div className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
             <h2 className="text-2xl font-bold text-card-foreground">
-              {isSignIn ? "Welcome back" : "Create your account"}
+              {forgotPassword ? "Forgot password" : isSignIn ? "Welcome back" : "Create your account"}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {isSignIn
+              {forgotPassword ? "Enter your email to receive a password reset link." : isSignIn
                 ? "Sign in to pick up where you left off."
                 : "Tell us a little about yourself to get started."}
             </p>
@@ -294,7 +319,7 @@ function AuthPage() {
             </div>
 
             {/* SSO */}
-            <div className="mt-6 grid grid-cols-3 gap-3">
+            {!forgotPassword && <div className="mt-6 grid grid-cols-3 gap-3">
               {providers.map((p) => (
                 <button
                   key={p.id}
@@ -312,15 +337,15 @@ function AuthPage() {
                   <span className="hidden sm:inline">{p.label}</span>
                 </button>
               ))}
-            </div>
+            </div>}
 
-            <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wide text-muted-foreground">
+            {!forgotPassword && <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wide text-muted-foreground">
               <span className="h-px flex-1 bg-border" />
               or continue with email
               <span className="h-px flex-1 bg-border" />
-            </div>
+            </div>}
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <form onSubmit={forgotPassword ? handleForgotPassword : handleSubmit} noValidate className="mt-6 space-y-4">
               {!isSignIn && (
                 <>
                   <div className="grid grid-cols-2 gap-3">
@@ -405,7 +430,7 @@ function AuthPage() {
                 </>
               )}
 
-              <Field id="password" label="Password">
+              {!forgotPassword && <Field id="password" label="Password">
                 <div className="relative">
                   <input
                     id="password"
@@ -453,7 +478,16 @@ function AuthPage() {
                     </p>
                   </div>
                 )}
-              </Field>
+              </Field>}
+
+              {isSignIn && !forgotPassword && (
+                <div className="text-right">
+                  <Button type="button" variant="link" className="h-auto p-0" disabled={busy}
+                    onClick={() => { setForgotPassword(true); setError(null); setNotice(null); setPassword(""); }}>
+                    Forgot password?
+                  </Button>
+                </div>
+              )}
 
               {!isSignIn && (
                 <>
@@ -504,9 +538,14 @@ function AuthPage() {
                 className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
               >
                 {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                {loading ? "Please wait…" : isSignIn ? "Sign in" : "Create account"}
+                {loading ? "Please wait…" : forgotPassword ? "Send reset link" : isSignIn ? "Sign in" : "Create account"}
               </Button>
             </form>
+
+            {forgotPassword && (
+              <Button type="button" variant="link" className="mt-4 w-full" disabled={busy}
+                onClick={() => switchMode("signin")}>Back to sign in</Button>
+            )}
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
               {isSignIn ? "New to StudyBuddy?" : "Already have an account?"}{" "}
