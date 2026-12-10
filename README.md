@@ -2,14 +2,14 @@
 
 StudyBuddy is a web application that helps students organize their courses,
 track assignment deadlines, and monitor their progress. It was developed by
-Team CodeNova for our Software Development capstone at College of DuPage.
+Team CodeNova for our Software Development capstone project.
 
 ## Features
 
 - Create an account and sign in to manage your courses and assignments.
-- Add, rename, and delete courses.
+- Add, rename and delete courses.
 - Create and edit assignments with a course, due date, and status.
-- View upcoming, overdue, and completed assignments on the dashboard.
+- View upcoming, overdue and completed assignments on the dashboard.
 - See how many assignments are due today and track your overall completion progress.
 
 
